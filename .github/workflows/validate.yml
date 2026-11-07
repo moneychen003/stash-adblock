@@ -20,6 +20,7 @@ jobs:
       - run: python tools/test_dual.py
       - run: python tools/test_compiler.py
       - run: python tools/test_coverage.py
+      - run: python tools/test_upstream_sync.py
       - run: node tools/test_scripts.cjs
       - run: node tools/test_qx_transform.cjs
       - run: node tools/test_fmz_video.cjs

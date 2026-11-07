@@ -22,6 +22,16 @@ node tools/test_xiaohongshu.cjs
 
 `tools/build.py` 输出 Stash 覆写、Shadowrocket 模块及各自哈希；`tools/test_dual.py` 验证完整映射。变更版本号后同步更新文档，不用规则数量推算支持／成功 App 数量。
 
+## 自动同步上游
+
+[Sync upstream ad rules](https://github.com/moneychen003/stash-adblock/actions/workflows/sync-upstream.yml) 每天北京时间 08:23 检查 fmz200 的 `rewrite.snippet` 和 AWA 的纯广告规则，也可以手动运行。按文件内容比较，以提交和哈希锁定输入。同一份内容或仅注释等元数据变化不会发布。
+
+小批量精确域名拦截变化可以自动构建和发布，现有审核决定与实测修复会保留。新增脚本、改写、MitM 主机、域名后缀或大批变化留在运行报告和 `upstream-comparison` 差异附件里，等人工审核。两份上游独立判断：一份需要审核时，另一份合格的更新仍可发布。
+
+构建、双端映射、脚本样例、公开数据扫描及远程依赖哈希全部通过才更新 `main` 上的两份订阅，沿用原地址。若构建失败、依赖不可达或 `main` 已有新提交，本次不会覆盖。自动检查不等于手机端广告位回归；Stash 下载新版后才会生效，本地导入的静态覆写不会跟随。
+
+如要暂停，可在 GitHub Actions 停用这个工作流。若需回滚某次规则更新，停用工作流后 `git revert` 对应的 `Sync upstream ad rules:` 提交，再验证两个主订阅地址；否则下次检测可能重新应用同一更新。
+
 ## 发布顺序
 
 1. 先检查差异、许可与隐私，得到对应发布授权。

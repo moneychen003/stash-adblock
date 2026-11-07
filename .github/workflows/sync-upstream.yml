@@ -1,0 +1,112 @@
+name: Sync upstream ad rules
+
+on:
+  schedule:
+    - cron: '23 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-adblock-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      candidate: ${{ steps.sources.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Compare pinned upstream files
+        id: sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python tools/sync_upstream.py --out "$RUNNER_TEMP/upstream-report"
+          printf 'candidate=%s\n' "$(jq -r .candidate "$RUNNER_TEMP/upstream-report/status.json")" >> "$GITHUB_OUTPUT"
+      - name: Save upstream comparison
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: upstream-comparison
+          path: ${{ runner.temp }}/upstream-report/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.sources.outputs.candidate == 'true'
+        with:
+          node-version: '22'
+      - name: Build and verify candidate
+        if: steps.sources.outputs.candidate == 'true'
+        run: |
+          python tools/build.py
+          python tools/validate.py
+          python tools/test_dual.py
+          python tools/test_compiler.py
+          python tools/test_coverage.py
+          node tools/test_scripts.cjs
+          node tools/test_qx_transform.cjs
+          node tools/test_fmz_video.cjs
+          node tools/test_media_ad_only.cjs
+          node tools/test_xiaohongshu.cjs
+          python tools/check_remote.py --no-write
+          git diff --check
+          git diff --binary --full-index HEAD > "$RUNNER_TEMP/upstream-report/release.patch"
+          test -s "$RUNNER_TEMP/upstream-report/release.patch"
+      - name: Pass checked release to publish job
+        if: steps.sources.outputs.candidate == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: checked-upstream-release
+          path: ${{ runner.temp }}/upstream-report/release.patch
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && needs.prepare.outputs.candidate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: checked-upstream-release
+          path: ${{ runner.temp }}/checked-upstream-release
+      - name: Publish to the existing subscription branch
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --index "$RUNNER_TEMP/checked-upstream-release/release.patch"
+          git diff --cached --check
+          git diff --cached --name-only | while IFS= read -r path; do
+            case "$path" in
+              CHANGELOG.md|THIRD_PARTY.md|sources/version.json|sources/config.json|sources/fmz-policy.json|sources/fmz-script-policy.json|sources/upstream/fmz-rewrite.snippet|sources/upstream/awa-ads.yaml|sources/upstream/awa-source.json|rules/coverage.json|rules/conversion-ledger.json|rules/upstream-lock.json|rules/manifest.json|rules/stash-adblock.stoverride|rules/stash-adblock.shadowrocket.module) ;;
+              *) printf 'Unexpected release file: %s\n' "$path" >&2; exit 1 ;;
+            esac
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          version=$(jq -er .version sources/version.json)
+          git commit -m "Sync upstream ad rules: $version"
+          git push origin HEAD:refs/heads/main
+          revision=$(git rev-parse HEAD)
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$revision"
+          for path in rules/stash-adblock.stoverride rules/stash-adblock.shadowrocket.module; do
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 20 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$revision/$path" -o "$RUNNER_TEMP/published-rule"
+            cmp "$path" "$RUNNER_TEMP/published-rule"
+          done
+          printf '已发布并核对两个订阅文件：`%s`（`%s`）。未进行实机回归。\n' "$version" "$revision" >> "$GITHUB_STEP_SUMMARY"

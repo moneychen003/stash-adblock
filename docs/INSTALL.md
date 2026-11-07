@@ -1,4 +1,4 @@
-> 当前为 2026.11.04.4 双端合并版，Stash 原订阅地址保持不变；Shadowrocket 请看[单独说明](INSTALL_SHADOWROCKET.md)。
+> 当前版本见[发布清单](../rules/manifest.json)。Stash 原订阅地址保持不变；Shadowrocket 请看[单独说明](INSTALL_SHADOWROCKET.md)。
 
 # 安装 Stash 覆写
 
