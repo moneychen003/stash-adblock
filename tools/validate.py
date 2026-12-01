@@ -9,6 +9,13 @@ assert not any(k in h for k in ['ca','ca-passphrase'])
 assert all(host not in ['*','*.*','*.com','*.cn','*.net'] for host in h['mitm'])
 exceptions={'DOMAIN,sdkapp.uve.weibo.com,DIRECT','DOMAIN,wbapp.uve.weibo.com,DIRECT','DOMAIN,bootpreload.uve.weibo.com,DIRECT'}
 assert all(rule.removesuffix(',no-resolve').endswith((',REJECT',',REJECT-DROP')) or rule in exceptions for rule in c['rules'])
+_label=re.compile(r'[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?$')
+def _domain_ok(value):
+ parts=value.split('.')
+ if parts[0]=='*':parts=parts[1:]
+ return bool(parts) and all(_label.fullmatch(part) for part in parts)
+bad_domains=[rule for rule in c['rules'] if rule.split(',')[0] in ('DOMAIN','DOMAIN-SUFFIX') and not _domain_ok(rule.split(',')[1])]
+assert not bad_domains,'Invalid domain in published rules (Stash rejects the whole override): '+', '.join(bad_domains[:5])
 assert all(0<b.get('timeout',10)<=60 and (b.get('max-size',1)==-1 or b.get('max-size',1)>0) for b in h['script'])
 assert not any(any(x in b['match'] for x in ['music-vip-membership','vipauth','Teenagers','youthmode']) for b in h['script'])
 assert {b['name'] for b in h['script']}==set(c['script-providers'])

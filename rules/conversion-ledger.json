@@ -44664,13 +44664,8 @@
       "line": 6836,
       "section": "字节跳动",
       "source": "host-suffix, -normal-lq.zijieapi.com, reject",
-      "status": "compiled",
-      "outputs": [
-        {
-          "kind": "rules",
-          "id": "f4dea43a0d17b6a2"
-        }
-      ]
+      "status": "excluded",
+      "reason": "上游域名以连字符开头（-normal-lq.zijieapi.com），不是合法域名，Stash 解析整份覆写时报 invalid domain 并暂停启用；该主机无 DNS 解析、用途未证实，按无效行排除。"
     },
     {
       "line": 6837,

@@ -2660,6 +2660,11 @@
       "line": 5532,
       "source": "^https?:\\/\\/edith\\.(xiaohongshu|rnote)\\.com\\/api\\/sns\\/v\\d\\/note\\/comment\\/list url response-body red_id response-body fmz200",
       "reason": "评论列表中的 red_id 字段整体重命名会改变普通身份数据，不属于广告内容过滤。"
+    },
+    {
+      "line": 6836,
+      "source": "host-suffix, -normal-lq.zijieapi.com, reject",
+      "reason": "上游域名以连字符开头（-normal-lq.zijieapi.com），不是合法域名，Stash 解析整份覆写时报 invalid domain 并暂停启用；该主机无 DNS 解析、用途未证实，按无效行排除。"
     }
   ],
   "replacements": [

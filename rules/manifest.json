@@ -1,9 +1,9 @@
 {
   "version": "2026.11.04.4",
-  "configuration_sha256": "4d4d4925050ae747dfbf3b3133176c4584e4ca00f4f93dd81f83cfd3e38c65ca",
-  "common_source_sha256": "d78827f33224b93f127aeacd408c3ef449796ff3d7f6284428f014adb2838454",
+  "configuration_sha256": "3d573b63098fc730d73af5101fee2100bf970c8af4494954e8e3d231ea1b9b6b",
+  "common_source_sha256": "55bd61a7ef6d2525c5f04b678192f72d017aeddae897d777950e89a2ac79629c",
   "counts": {
-    "rules": 3098,
+    "rules": 3097,
     "url_rewrites": 1150,
     "body_rewrites": 29,
     "mitm_hosts": 1025,
@@ -13,12 +13,12 @@
   },
   "products": {
     "stash-adblock.stoverride": {
-      "sha256": "4d4d4925050ae747dfbf3b3133176c4584e4ca00f4f93dd81f83cfd3e38c65ca",
-      "bytes": 313182
+      "sha256": "3d573b63098fc730d73af5101fee2100bf970c8af4494954e8e3d231ea1b9b6b",
+      "bytes": 313135
     },
     "stash-adblock.shadowrocket.module": {
-      "sha256": "14f6a10c91ba052303efe3cd2b20b554f978ab984c984c65f26f85b27c5444c9",
-      "bytes": 308163
+      "sha256": "e1800370000a75f1e2b7650f43fa0032334a0fa76ff782caa9044a47c86d026f",
+      "bytes": 308118
     }
   },
   "local_scripts": {

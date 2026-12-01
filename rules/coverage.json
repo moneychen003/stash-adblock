@@ -4,14 +4,14 @@
   "source_commit": "4b7830670baf235ed945085cb926dc499cf619e0",
   "source_statement_count": 4383,
   "dispositions": {
-    "compiled": 3772,
-    "excluded": 590,
+    "compiled": 3771,
+    "excluded": 591,
     "replaced": 20,
     "superseded": 1
   },
   "compiled_source_sections": 678,
   "compiled_action_types": {
-    "route": 2547,
+    "route": 2546,
     "reject": 436,
     "script-analyze-echo-response": 1,
     "reject-dict": 339,
@@ -25,7 +25,7 @@
     "script-request-body": 1
   },
   "published_counts": {
-    "rules": 3098,
+    "rules": 3097,
     "url_rewrite": 1150,
     "body_rewrite": 29,
     "script_bindings": 225,
@@ -39,7 +39,7 @@
     "legacy_input_url_rewrites": 419,
     "legacy_input_script_bindings": 143,
     "legacy_after_current_review": {
-      "rules": 2509,
+      "rules": 2508,
       "url_rewrites": 405,
       "script_bindings": 129
     },
@@ -281,6 +281,11 @@
         "kind": "rules",
         "value": "DOMAIN-KEYWORD,api.freed.so,REJECT",
         "reason": "整域命中普通 API、内容、账户、推送或基础网络服务，无法限定广告"
+      },
+      {
+        "kind": "rules",
+        "value": "DOMAIN-SUFFIX,-normal-lq.zijieapi.com,REJECT",
+        "reason": "上游域名以连字符开头（-normal-lq.zijieapi.com），不是合法域名，Stash 解析整份覆写时报 invalid domain 并暂停启用；该主机无 DNS 解析、用途未证实，按无效行排除。"
       },
       {
         "kind": "rules",
